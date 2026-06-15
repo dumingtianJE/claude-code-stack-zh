@@ -1,0 +1,17 @@
+<configuration>
+    <!-- 电商 MCP Server 日志配置 -->
+    <!-- 日志输出到 stderr，不影响 stdio MCP 通信 -->
+    <appender name="STDERR" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.err</target>
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="WARN">
+        <appender-ref ref="STDERR" />
+    </root>
+
+    <!-- 电商 API 调用日志 -->
+    <logger name="com.claude.stack.zh.ecommerce" level="INFO" />
+</configuration>

@@ -1,0 +1,92 @@
+# ═══════════════════════════════════════════════════════════════
+#  claude-code-stack-zh Docker Compose
+#  MCP Server 以 SSE/HTTP 模式运行，供 LangChain4j Agent 跨容器调用
+#
+#  启动方式：
+#    docker compose --profile mcp up -d     ← 含 MCP Server
+#    docker compose up -d                   ← 仅主应用（不含 MCP）
+# ═══════════════════════════════════════════════════════════════
+
+services:
+
+  # ── 第三方业务集成 MCP 服务 ────────────────────────────────────
+  mcp-biz:
+    build:
+      context: .
+      dockerfile: biz-integration-server/Dockerfile
+    image: biz-integration-server:0.1.0
+    container_name: mcp-biz
+    profiles: ["mcp"]
+    ports:
+      - "${MCP_BIZ_PORT:-8081}:8081"
+    environment:
+      - BIZ_API_BASE_URL=${BIZ_API_BASE_URL:-http://localhost:8080}
+      - BIZ_API_TOKEN=${BIZ_API_TOKEN:-}
+      - QWEATHER_API_KEY=${QWEATHER_API_KEY:-5eab4a929a6e49a787d2aa8450bee519}
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx256m}
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    restart: unless-stopped
+
+  # ── 电商多平台 MCP 服务 ──────────────────────────────────────
+  mcp-ecommerce:
+    build:
+      context: .
+      dockerfile: ecommerce-server/Dockerfile
+    image: ecommerce-server:0.1.0
+    container_name: mcp-ecommerce
+    profiles: ["mcp"]
+    ports:
+      - "${MCP_ECOMMERCE_PORT:-8082}:8082"
+    environment:
+      # 拼多多
+      - PDD_CLIENT_ID=${PDD_CLIENT_ID:-}
+      - PDD_CLIENT_SECRET=${PDD_CLIENT_SECRET:-}
+      - PDD_ACCESS_TOKEN=${PDD_ACCESS_TOKEN:-}
+      - PDD_MALL_ID=${PDD_MALL_ID:-}
+      # 抖音电商
+      - DOUYIN_APP_KEY=${DOUYIN_APP_KEY:-}
+      - DOUYIN_APP_SECRET=${DOUYIN_APP_SECRET:-}
+      - DOUYIN_ACCESS_TOKEN=${DOUYIN_ACCESS_TOKEN:-}
+      - DOUYIN_SHOP_ID=${DOUYIN_SHOP_ID:-}
+      # 天猫/淘宝
+      - TMALL_APP_KEY=${TMALL_APP_KEY:-}
+      - TMALL_APP_SECRET=${TMALL_APP_SECRET:-}
+      - TMALL_ACCESS_TOKEN=${TMALL_ACCESS_TOKEN:-}
+      - TMALL_SESSION_KEY=${TMALL_SESSION_KEY:-}
+      # 京东
+      - JD_APP_KEY=${JD_APP_KEY:-}
+      - JD_APP_SECRET=${JD_APP_SECRET:-}
+      - JD_ACCESS_TOKEN=${JD_ACCESS_TOKEN:-}
+      - JD_SHOP_ID=${JD_SHOP_ID:-}
+      - JD_UNION_ID=${JD_UNION_ID:-}
+      # JVM
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx256m}
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    restart: unless-stopped
+
+  # ── 智能客服与售后处理 MCP 服务 ──────────────────────────────
+  mcp-cs:
+    build:
+      context: .
+      dockerfile: customer-service-server/Dockerfile
+    image: customer-service-server:0.1.0
+    container_name: mcp-cs
+    profiles: ["mcp"]
+    ports:
+      - "${MCP_CS_PORT:-8083}:8083"
+    environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx256m}
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    restart: unless-stopped

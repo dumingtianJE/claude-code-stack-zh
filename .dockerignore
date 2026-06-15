@@ -1,0 +1,26 @@
+# Git
+.git
+.gitattributes
+.gitignore
+
+# IDE
+.idea
+*.iml
+.vscode
+
+# Build artifacts (except final JAR)
+**/target
+!**/target/*-0.1.0.jar
+
+# Python (已删除，但排除以防残留)
+**/__pycache__
+**/.venv
+**/uv.lock
+**/pyproject.toml
+
+# Documentation
+*.md
+
+# OS
+Thumbs.db
+.DS_Store
